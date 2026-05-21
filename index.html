@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>超難関・サイゼリヤ検定 FULL COURSE</title>
+<style>
+:root{
+  --bg:#120b08;--card:#24140f;--accent:#e33b2f;--accent2:#f5c542;--green:#238c45;
+  --text:#fff7e8;--muted:#cbb9a0;--bad:#ff6b6b;--good:#6ee7a7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(227,59,47,.25),transparent 28%),
+    radial-gradient(circle at 90% 10%,rgba(35,140,69,.25),transparent 28%),
+    linear-gradient(160deg,#080403,#1b0f0b 55%,#080403);
+  color:var(--text);min-height:100vh;
+}
+header{padding:22px 16px 10px;text-align:center}
+h1{font-size:clamp(26px,6vw,48px);margin:0;color:#fff;text-shadow:0 0 18px rgba(227,59,47,.7)}
+.subtitle{color:var(--muted);margin-top:8px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.panel{
+  background:rgba(36,20,15,.92);border:1px solid rgba(245,197,66,.25);
+  border-radius:22px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.38);margin-bottom:16px;
+}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#160c09;border-radius:14px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.stat b{display:block;font-size:24px;color:var(--accent2)}
+button{
+  border:none;border-radius:14px;padding:13px 14px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--accent),#8b1710);box-shadow:0 8px 0 #5b0d09;
+  cursor:pointer;transition:.08s transform,.08s box-shadow;touch-action:manipulation;
+}
+button:active{transform:translateY(5px);box-shadow:0 3px 0 #5b0d09}
+button.secondary{background:linear-gradient(135deg,#238c45,#12572a);box-shadow:0 8px 0 #0d371d}
+button.ghost{background:#332018;box-shadow:none;border:1px solid rgba(255,255,255,.14)}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.badge{font-size:12px;border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:5px 9px;color:#ffe8ba;background:#170d09}
+.question{font-size:21px;line-height:1.55;font-weight:900;margin:12px 0}
+.note{color:var(--muted);font-size:14px;line-height:1.55}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.choice{
+  text-align:left;background:#1a0e0a;border:1px solid rgba(255,255,255,.12);box-shadow:none;
+  border-radius:16px;min-height:64px;line-height:1.45;font-weight:700;
+}
+.choice:hover{border-color:rgba(245,197,66,.55)}
+.choice.correct{background:rgba(35,140,69,.35);border-color:var(--good)}
+.choice.wrong{background:rgba(227,59,47,.32);border-color:var(--bad)}
+.explain{margin-top:14px;padding:14px;background:#140a07;border-left:5px solid var(--accent2);border-radius:12px;display:none;line-height:1.7}
+#result{display:none;text-align:center}
+.rank{font-size:34px;color:var(--accent2);font-weight:900}
+.progress{height:12px;background:#0e0705;border-radius:99px;overflow:hidden;margin:12px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--accent2),var(--accent));transition:.25s}
+.modebox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:700px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .choices{grid-template-columns:1fr}
+  .modebox{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>超難関・サイゼリヤ検定 FULL COURSE</h1>
+  <div class="subtitle">創業史・価格記憶・メニュー構造・ワイン・厨房オペ・間違い探し・食品科学まで混ぜた、推測殺し8択クイズ。</div>
+</header>
+<div class="wrap">
+  <section id="start" class="panel">
+    <h2>挑戦モード選択</h2>
+    <p class="note">全40問から出題。選択肢は全部8択。似た単語・数字・それっぽい誤答を混ぜて、消去法が効きにくい仕様です。</p>
+    <div class="modebox">
+      <button onclick="startGame(10)">軽めでも地獄：10問</button>
+      <button onclick="startGame(20)" class="secondary">本気の満腹：20問</button>
+      <button onclick="startGame(40)" class="ghost">全問フルコース：40問</button>
+    </div>
+    <p class="small">※価格やメニューは変わる可能性があります。2026年5月時点の公式掲載情報などをベースにした問題を含みます。</p>
+  </section>
+
+  <section id="game" class="panel" style="display:none">
+    <div class="grid">
+      <div class="stat"><span>問題</span><b id="count">1/10</b></div>
+      <div class="stat"><span>正解</span><b id="score">0</b></div>
+      <div class="stat"><span>連続</span><b id="streak">0</b></div>
+      <div class="stat"><span>称号</span><b id="title">入店</b></div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="qmeta" id="qmeta"></div>
+    <div class="question" id="question"></div>
+    <div class="note" id="hint"></div>
+    <div class="choices" id="choices"></div>
+    <div class="explain" id="explain"></div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button id="next" onclick="nextQuestion()" style="display:none">次へ</button>
+      <button class="ghost" onclick="restart()">最初に戻る</button>
+    </div>
+  </section>
+
+  <section id="result" class="panel">
+    <div class="rank" id="rank"></div>
+    <p id="finalText"></p>
+    <button onclick="restart()">もう一度挑戦</button>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [
+{cat:"創業史",lv:"鬼",q:"株式会社サイゼリヤの会社設立日として最も正しいものは？",a:"1973年5月1日",c:["1973年5月1日","1967年7月7日","1971年4月12日","1974年3月3日","1973年8月31日","1968年12月24日","1972年10月10日","1970年5月1日"],e:"会社概要にある設立日は1973年5月1日。似た年号を混ぜると急に難しくなります。"},
+{cat:"会社情報",lv:"超難",q:"サイゼリヤの本社所在地として正しいものは？",a:"埼玉県吉川市旭2番地5",c:["埼玉県吉川市旭2番地5","千葉県市川市八幡2丁目5番1号","東京都中央区日本橋1丁目3番13号","埼玉県越谷市南越谷1丁目1番1号","神奈川県横浜市西区みなとみらい3丁目","大阪府吹田市江坂町1丁目","愛知県名古屋市中村区名駅1丁目","東京都豊島区東池袋3丁目"],e:"本社は埼玉県吉川市旭。サイゼリヤの工場・物流イメージと絡めると覚えやすいポイントです。"},
+{cat:"メニュー価格",lv:"悪魔",q:"公式人気メニュー掲載のミラノ風ドリアの税込価格として正しいものは？",a:"300円",c:["300円","290円","299円","320円","330円","350円","273円","364円"],e:"税込300円。税抜273円表記もあるため、273円を選びたくなる罠。"},
+{cat:"メニュー価格",lv:"悪魔",q:"公式人気メニュー掲載の辛味チキンの税込価格として正しいものは？",a:"300円",c:["300円","250円","350円","400円","273円","319円","455円","500円"],e:"辛味チキンも税込300円。税抜273円との混同を狙った問題です。"},
+{cat:"メニュー価格",lv:"悪魔",q:"公式人気メニュー掲載の若鶏のディアボラ風の税込価格として正しいものは？",a:"500円",c:["500円","455円","450円","550円","600円","400円","350円","700円"],e:"税込500円。税抜455円が強烈な引っかけ。"},
+{cat:"メニュー価格",lv:"悪魔",q:"公式人気メニュー掲載のイタリアンプリンの税込価格として正しいものは？",a:"250円",c:["250円","200円","228円","300円","350円","280円","180円","400円"],e:"税込250円。税抜228円という似た数字が罠です。"},
+{cat:"ミラノ風ドリア",lv:"鬼",q:"ミラノ風ドリアについて、公式説明に近いものはどれ？",a:"従業員のまかないから生まれた",c:["従業員のまかないから生まれた","イタリア・ミラノ市公認料理として輸入された","創業時から客席で仕上げる演出料理だった","最初はデザートメニューとして提供された","全店舗で米を生米から炊き上げる儀式料理だった","もともとは辛味チキン用ソースの副産物だった","海外店舗限定メニューとして逆輸入された","ミラノ風という名だが米を使わない"],e:"公式人気メニュー説明では、まかないから生まれた名物メニューとされています。"},
+{cat:"ミラノ風ドリア",lv:"鬼",q:"ミラノ風ドリアのライスとして公式説明に登場する語は？",a:"ターメリックライス",c:["ターメリックライス","サフランライス","カルナローリ米","ジャスミンライス","麦飯","玄米バターライス","クスクス","リゾーニ"],e:"公式説明にターメリックライスとあります。サフランライスを選びたくなる人を狙う問題。"},
+{cat:"食品科学",lv:"地獄",q:"ドリアのホワイトソースをチェーン店で安定供給する時、最も重要になりやすい物性は？",a:"粘度と加熱後の分離耐性",c:["粘度と加熱後の分離耐性","青色光吸収スペクトル","磁化率","水素イオンの量子スピン","誘電率のみ","発泡倍率のみ","表面張力ゼロ化","完全結晶化温度"],e:"大量調理・再加熱・焼成では粘度、乳化安定性、分離しにくさが重要です。"},
+{cat:"厨房オペ",lv:"超難",q:"サイゼリヤ的な低価格・大量提供を支えやすい厨房思想として最も近いものは？",a:"工程を標準化し、誰が作っても再現しやすくする",c:["工程を標準化し、誰が作っても再現しやすくする","全メニューを熟練職人の勘に依存させる","店舗ごとに仕入れとレシピを完全自由化する","料理長が毎朝全ソースを一から煮詰める","客席ごとに小型石窯を置く","注文ごとに小麦を製粉する","皿ごとに火入れ温度を客が指定する","全商品をフランベ必須にする"],e:"チェーン店では標準化・簡略化・再現性が強い武器になります。"},
+{cat:"間違い探し",lv:"極悪",q:"サイゼリヤの間違い探しが難しく感じる理由として、認知心理的に最もあり得るものは？",a:"視線が集まりにくい周辺部や意味的に見落としやすい箇所に差分が置かれる",c:["視線が集まりにくい周辺部や意味的に見落としやすい箇所に差分が置かれる","紙面のインクが温度で変色して答えが出る","左右の絵が実は完全に同一である","差分が必ず中央一点に集まっている","音声周波数で答えを暗号化している","全ての差分が数字だけで構成される","客の注文履歴に応じて問題が変化する","満腹時だけ見える赤外線印刷が使われる"],e:"見落としやすい場所、意味的に注意を向けない場所の差分は非常に強いです。"},
+{cat:"間違い探し",lv:"狂気",q:"間違い探しをさらに凶悪化させる配置として最も効果的なのは？",a:"同じ種類の細部が大量に並ぶ中に1個だけ微差を入れる",c:["同じ種類の細部が大量に並ぶ中に1個だけ微差を入れる","背景を全面真っ白にする","答えを全てキャラクターの顔中央に置く","差分を全部赤丸で囲む","問題文に答えを書く","全ての差分を巨大化する","左右の絵を上下に重ねる","差分を1つだけにして制限時間をなくす"],e:"反復パターン内の微差は探索コストが高く、かなり難しくなります。"},
+{cat:"ワイン",lv:"超難",q:"サイゼリヤでワインが安価に提供される理由として最も妥当なのは？",a:"大量調達・流通効率・高回転の組み合わせ",c:["大量調達・流通効率・高回転の組み合わせ","全量を客席で醸造している","最高級単一畑だけを使って原価を下げている","赤ワインを水で3倍に希釈している","店舗地下に全店同規模の大樽を埋設している","注文ごとにブドウを圧搾している","ワインボトルを使わず気体で提供している","アルコール発酵を行わない"],e:"チェーン規模の大量調達、物流、オペレーション効率、回転率が価格に効きます。"},
+{cat:"エスカルゴ",lv:"鬼",q:"サイゼリヤのエスカルゴがファミレス文脈で独特な理由として最も近いものは？",a:"一般層が低価格でエスカルゴを試しやすい",c:["一般層が低価格でエスカルゴを試しやすい","日本の全店舗で野生採取している","原材料はカタツムリではなくキノコである","毎日客席で殻から繁殖させる","注文後にフランスまで取りに行く","法律上デザート扱いである","辛味チキンの別名である","米料理として分類される"],e:"高級・非日常寄りの食材をファミレス価格帯で体験できる点が面白いところ。"},
+{cat:"店舗設計",lv:"難",q:"低価格ファミレスで回転率に影響しやすい要素は？",a:"客席配置・動線・提供速度",c:["客席配置・動線・提供速度","店内BGMの量子ゆらぎ","床タイルの希土類元素含有量","看板フォントの分子量","天井高さだけ","客席の完全個室化だけ","食器の色相角だけ","レジ周辺の風水だけ"],e:"動線、席配置、提供スピードは回転率と体験の両方に関係します。"},
+{cat:"価格記憶",lv:"悪魔",q:"税込価格300円の組み合わせとして正しいものは？",a:"ミラノ風ドリア・辛味チキン",c:["ミラノ風ドリア・辛味チキン","ミラノ風ドリア・若鶏のディアボラ風","辛味チキン・イタリアンプリン","小エビのサラダ・ほうれん草のソテー","ペペロンチーノ・マルゲリータピザ","イタリアンプリン・小エビのサラダ","若鶏のディアボラ風・ハンバーグステーキ","たまねぎのズッパ・小エビのサラダ"],e:"公式人気メニュー上では、ミラノ風ドリアと辛味チキンが税込300円。"},
+{cat:"価格記憶",lv:"悪魔",q:"税込500円の公式人気メニューはどれ？",a:"若鶏のディアボラ風",c:["若鶏のディアボラ風","辛味チキン","ミラノ風ドリア","イタリアンプリン","小エビのサラダ","ほうれん草のソテー","ペペロンチーノ","たまねぎのズッパ"],e:"若鶏のディアボラ風は税込500円。名前の強さに価格も引っ張られやすいです。"},
+{cat:"料理名",lv:"難",q:"『ディアボラ風』の語感から最も連想される意味に近いものは？",a:"悪魔風・辛味や香味を想起させる表現",c:["悪魔風・辛味や香味を想起させる表現","天使風・甘味を強調する表現","雪山風・冷製専用の表現","漁師風・魚介のみの表現","司祭風・乳製品禁止の表現","皇帝風・金箔必須の表現","地下室風・燻製専用の表現","鍛冶屋風・鉄鍋限定の表現"],e:"diavola は悪魔風のニュアンス。辛味・香味のイメージと結びつきやすい言葉です。"},
+{cat:"食品科学",lv:"地獄",q:"フォッカチオの“もちっと感”に最も関係しやすい要素は？",a:"小麦タンパク質のグルテン形成と加水",c:["小麦タンパク質のグルテン形成と加水","クロロフィルの光合成速度","鉄のキュリー温度","カプサイシンの揮発性","乳糖の旋光性だけ","食塩の昇華点","皿の熱膨張率","客席湿度だけ"],e:"パン系の食感にはグルテン形成、加水、発酵、焼成が深く関係します。"},
+{cat:"食品科学",lv:"地獄",q:"ティラミス系デザートで“なめらかさ”に関係しやすい食品物性は？",a:"脂肪・水分・気泡・タンパク質の分散状態",c:["脂肪・水分・気泡・タンパク質の分散状態","鉄粉の磁化方向","炭酸カルシウムの焼結密度","二酸化炭素の臨界点だけ","カフェインの結晶格子だけ","糖の電気抵抗だけ","皿の誘電正接","スプーンの曲げ弾性率のみ"],e:"クリーム系デザートは脂肪、水分、空気、タンパク質の分散状態が口当たりを左右します。"},
+{cat:"辛味チキン",lv:"鬼",q:"辛味チキンの“辛味”について最も妥当な説明は？",a:"幅広い客層向けに強烈すぎない刺激へ調整されている",c:["幅広い客層向けに強烈すぎない刺激へ調整されている","激辛専門店級のスコヴィル値で統一されている","唐辛子を一切使えない法的分類である","辛味成分は全て山葵由来である","注文後に客が辛味を化学合成する","鶏肉自体が辛味を発酵生産する","皿の色で辛く感じるだけで味は無味","辛味は食後24時間後に発現する"],e:"ファミレス商品なので、刺激は名前ほど極端ではなく食べやすい方向に寄りやすいです。"},
+{cat:"メニュー構成",lv:"超難",q:"ファミレスで“安いのに満足感がある”メニューを作る上で効きやすい設計は？",a:"炭水化物・油脂・香り・焼き色の満足感を組み合わせる",c:["炭水化物・油脂・香り・焼き色の満足感を組み合わせる","水分だけを増やし続ける","香りを完全に無くす","皿を小さくして価格だけ上げる","咀嚼回数をゼロにする","メニュー名を数字だけにする","提供温度を常に室温固定にする","色彩を完全な灰色にする"],e:"ドリアやピザ、パスタは炭水化物・油脂・香り・温度・焼き色が満足感に寄与します。"},
+{cat:"ミッション",lv:"狂気",q:"1,000円以内で“サイゼ感”を最大化する組み合わせ思想として一番それっぽいのは？",a:"主食＋肉系/つまみ＋デザートかドリンクを価格内で組む",c:["主食＋肉系/つまみ＋デザートかドリンクを価格内で組む","最高価格の商品だけを1品頼む","水だけで滞在する","全員が同じサラダだけを頼む","注文前に厨房設計図を要求する","税抜価格だけ見て会計を忘れる","フォークを数えて満腹度を測る","メニュー名の文字数で注文する"],e:"低価格帯の組み合わせ自由度がサイゼリヤ攻略の醍醐味。"},
+{cat:"海外展開",lv:"難",q:"サイゼリヤの会社情報に出てくる海外子会社として“あり得る系統”は？",a:"上海・広州・台湾・香港・シンガポールなど",c:["上海・広州・台湾・香港・シンガポールなど","火星・月面・木星軌道など","北極点・南極点・深海熱水鉱床など","全て日本国内のみで海外子会社は一切ない","バチカンだけ","イースター島だけ","アトランティスのみ","平安京のみ"],e:"会社概要には中国、台湾、香港、シンガポール、ベトナム、オーストラリア関連などの子会社名が見られます。"},
+{cat:"IR風",lv:"超難",q:"2025年8月期連結の公式会社概要上の店舗数として最も近いものは？",a:"1,682店舗",c:["1,682店舗","1,053店舗","629店舗","2,567店舗","758店舗","8,612店舗","1973店舗","300店舗"],e:"公式会社概要では1,682店舗。国内1,053、海外629という内訳数字も罠に使えます。"},
+{cat:"IR風",lv:"超難",q:"2025年8月期連結の公式会社概要上の売上高として正しいものは？",a:"2,567億円",c:["2,567億円","1,682億円","1,053億円","629億円","758億円","86億1,250万円","300億円","1973億円"],e:"売上高は2,567億円。店舗数や証券コードっぽい数字と混同しやすいです。"},
+{cat:"企業",lv:"鬼",q:"サイゼリヤの証券コードとして知られる数字は？",a:"7581",c:["7581","1973","3001","2730","3190","4550","1682","8561"],e:"証券コードは7581。メニュー価格っぽい数字を混ぜるとかなり紛らわしいです。"},
+{cat:"ネーミング",lv:"難",q:"『シシリー風』が示す地理的イメージとして最も近いものは？",a:"イタリアのシチリア島",c:["イタリアのシチリア島","フランスのブルターニュ地方","スペインのバスク地方","ドイツのバイエルン州","ギリシャのクレタ島","イギリスのウェールズ","日本の志々島","アメリカのシアトル"],e:"シシリーはシチリアのこと。タラコソースシシリー風などで登場します。"},
+{cat:"写真/メニュー",lv:"難",q:"メニュー写真と実物の乖離を抑える戦略として最も妥当なのは？",a:"過剰な盛り付け演出より、再現性ある見せ方を優先する",c:["過剰な盛り付け演出より、再現性ある見せ方を優先する","全写真を宇宙望遠鏡で撮る","実物より必ず3倍大きく見せる","料理をCGだけで作り、実物確認しない","写真では皿を使わない","全メニューを青色照明下で撮る","湯気を必ず煙幕レベルにする","実物より食材数を増やす"],e:"チェーンでは期待値と実物のギャップを抑えることも大事です。"},
+{cat:"食器/熱",lv:"地獄",q:"熱々料理の皿で客の満足感に効きやすい要素は？",a:"保温性・安全性・提供時の温度管理",c:["保温性・安全性・提供時の温度管理","皿のGPS精度","磁気嵐への耐性","皿のSNS投稿頻度","皿の血液型","光速に近い回転速度","完全な透明化","音声認識性能"],e:"熱々感は満足度に直結しますが、安全性とオペレーションも同時に重要です。"},
+{cat:"原価感覚",lv:"超難",q:"低価格外食で原価以外に価格へ大きく効く要素は？",a:"人件費・物流費・廃棄率・回転率",c:["人件費・物流費・廃棄率・回転率","客の星座だけ","テーブル番号の素数性","フォークの反射率だけ","店名の画数だけ","BGMのBPMだけ","皿の直径だけ","看板の赤色成分だけ"],e:"食材原価だけでなく、人件費、物流、廃棄、回転率などが総合的に効きます。"},
+{cat:"歴代メニュー",lv:"推測困難",q:"“歴代メニュー消滅年クイズ”を作る際、最もフェアな設計は？",a:"公式アーカイブや当時メニュー画像など出典を固定して出題する",c:["公式アーカイブや当時メニュー画像など出典を固定して出題する","記憶だけで適当に年号を作る","SNSの噂を全部正解にする","答えを毎回ランダムにする","一番古そうな西暦を正解にする","料理名の文字数で年を決める","価格の下一桁で年を決める","回答者の年齢を正解にする"],e:"歴代メニュー問題は資料差が大きいので、出典固定が重要です。ゲーム内の“凶悪だけどフェア”な設計思想です。"},
+{cat:"間違い探し逆問題",lv:"狂気",q:"“間違い探し逆問題”として最もいやらしいルールは？",a:"10個の差分のうち、存在しない11個目を選ばせる",c:["10個の差分のうち、存在しない11個目を選ばせる","最初から答えを全て表示する","差分を巨大な赤丸で囲む","左右の絵を同じ場所に重ねて答えを消す","1秒ごとに正解を読み上げる","差分を1個だけにする","全問2択にする","制限時間を3時間にする"],e:"“ないものを選ばせる”系は心理的にかなり嫌らしいです。"},
+{cat:"客あるある",lv:"ネタ",q:"サイゼリヤで発生しがちな“深夜テンション客あるある”として最もそれっぽいものは？",a:"間違い探しの最後の1個で友情が崩壊しかける",c:["間違い探しの最後の1個で友情が崩壊しかける","ミラノ風ドリアを顕微鏡で結晶解析する","店内でブドウの収穫祭を始める","辛味チキンに入籍届を出す","フォークを使って地質年代を測定する","水のグラスで為替介入する","メニュー番号で量子暗号通信する","会計後に皿の熱伝導率を発表する"],e:"ネタ問題。サイゼリヤ×間違い探しは謎に熱くなりがち。"},
+{cat:"価格計算",lv:"超難",q:"税込300円の商品を3品、税込250円の商品を1品頼んだ時の合計は？",a:"1,150円",c:["1,150円","1,050円","1,100円","1,173円","1,228円","1,200円","1,250円","950円"],e:"300×3＋250＝1,150円。メニュー価格記憶と暗算を混ぜた問題です。"},
+{cat:"価格計算",lv:"悪魔",q:"税込300円＋税込350円＋税込400円＋税込250円の合計は？",a:"1,300円",c:["1,300円","1,273円","1,319円","1,350円","1,250円","1,400円","1,228円","1,500円"],e:"300＋350＋400＋250＝1,300円。税抜っぽい数字が混ざると一気に迷います。"},
+{cat:"UI/ゲーム",lv:"難",q:"この検定で答えが推測しにくい理由として正しいものは？",a:"選択肢に近い価格・会社数字・料理用語を混ぜている",c:["選択肢に近い価格・会社数字・料理用語を混ぜている","正解を必ずAにしている","問題文に毎回答えを書いている","2択しかない","選択肢が全部同じ","制限時間がないから簡単","料理と無関係な答えだけにしている","全問ネタ問題にしている"],e:"推測殺しには“似た誤答”が重要です。税抜/税込、店舗数/売上高/価格などを混ぜています。"},
+{cat:"サイゼ愛",lv:"最終",q:"最も“サイゼリヤ検定”らしい難問の作り方は？",a:"安さの裏側にある設計思想・数字・メニュー記憶・ネタ性を同時に問う",c:["安さの裏側にある設計思想・数字・メニュー記憶・ネタ性を同時に問う","ミラノ風ドリアの名前だけを30回聞く","全問イタリア語文法だけにする","全問ワインの香りだけにする","料理と会社情報を完全に分離する","選択肢を1個にする","正解をSNS投票で毎日変える","厨房オペを一切問わない"],e:"サイゼリヤの面白さは、価格・オペレーション・メニュー・庶民性・妙な中毒性が全部混ざっているところです。"}
+];
+
+let pool=[], idx=0, score=0, streak=0, answered=false, total=10;
+
+function shuffle(arr){return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);}
+function startGame(n){
+  total=n; pool=shuffle(QUESTIONS).slice(0,n); idx=0; score=0; streak=0; answered=false;
+  document.getElementById("start").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("game").style.display="block";
+  showQ();
+}
+function titleByScore(){
+  const rate = score / Math.max(1, idx + (answered?1:0));
+  if(score>=35) return "名誉店長";
+  if(score>=25) return "常連神";
+  if(score>=15) return "辛味チキン勢";
+  if(score>=7) return "ドリア民";
+  return "入店";
+}
+function showQ(){
+  answered=false;
+  const q=pool[idx];
+  document.getElementById("count").textContent=(idx+1)+"/"+total;
+  document.getElementById("score").textContent=score;
+  document.getElementById("streak").textContent=streak;
+  document.getElementById("title").textContent=titleByScore();
+  document.getElementById("bar").style.width=(idx/total*100)+"%";
+  document.getElementById("qmeta").innerHTML=`<span class="badge">${q.cat}</span><span class="badge">難度：${q.lv}</span><span class="badge">8択</span>`;
+  document.getElementById("question").textContent=q.q;
+  document.getElementById("hint").textContent="※消去法が効きにくいよう、近い数字・似た概念・それっぽい誤答を混ぜています。";
+  document.getElementById("explain").style.display="none";
+  document.getElementById("next").style.display="none";
+  const choices=shuffle(q.c);
+  document.getElementById("choices").innerHTML="";
+  choices.forEach((ch,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice";
+    btn.innerHTML=`<span style="color:#f5c542">${String.fromCharCode(65+i)}.</span> ${ch}`;
+    btn.onclick=()=>answer(btn,ch);
+    document.getElementById("choices").appendChild(btn);
+  });
+}
+function answer(btn,ch){
+  if(answered) return;
+  answered=true;
+  const q=pool[idx];
+  const buttons=[...document.querySelectorAll(".choice")];
+  buttons.forEach(b=>{
+    const text=b.textContent.replace(/^[A-H]\.\s*/,"").trim();
+    if(text===q.a) b.classList.add("correct");
+  });
+  if(ch===q.a){
+    score++; streak++;
+    btn.classList.add("correct");
+  }else{
+    streak=0; btn.classList.add("wrong");
+  }
+  document.getElementById("score").textContent=score;
+  document.getElementById("streak").textContent=streak;
+  document.getElementById("title").textContent=titleByScore();
+  const ex=document.getElementById("explain");
+  ex.style.display="block";
+  ex.innerHTML=`<b>正解：${q.a}</b><br>${q.e}`;
+  document.getElementById("next").style.display="inline-block";
+}
+function nextQuestion(){
+  idx++;
+  if(idx>=total){finish();} else showQ();
+}
+function finish(){
+  document.getElementById("game").style.display="none";
+  document.getElementById("result").style.display="block";
+  const rate=score/total;
+  let rank,txt;
+  if(rate>=.9){rank="SSS：サイゼリヤ概念体";txt="これはもう常連というより、メニュー表の裏側に住んでいます。";}
+  else if(rate>=.75){rank="S：名誉店長級";txt="かなり強いです。価格・企業情報・食品科学まで普通に拾えています。";}
+  else if(rate>=.55){rank="A：ガチ常連";txt="十分強いです。税込/税抜トラップに慣れればさらに伸びます。";}
+  else if(rate>=.35){rank="B：ドリア民";txt="サイゼ愛はあります。次は価格と会社数字を暗記しましょう。";}
+  else{rank="C：入店直後";txt="まずはミラノ風ドリア、辛味チキン、間違い探しから修行です。";}
+  document.getElementById("rank").textContent=rank;
+  document.getElementById("finalText").textContent=`${total}問中 ${score}問正解。${txt}`;
+}
+function restart(){
+  document.getElementById("game").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("start").style.display="block";
+}
+</script>
+</body>
+</html>
